@@ -14,7 +14,6 @@ description: Research and software projects.
   {% for project in sorted_projects %}
     <li>
       <a href="{{ project.url | relative_url }}">{{ project.title }}</a>
-      {% if project.date %}<span class="date">· {{ project.date | date: "%Y" }}</span>{% endif %}
       {% if project.excerpt %}<br>{{ project.excerpt | strip_html | truncate: 180 }}{% endif %}
     </li>
   {% endfor %}
