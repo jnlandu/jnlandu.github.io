@@ -10,7 +10,7 @@ layout: page
   <h2 id="{{ year.name }}">{{ year.name }}</h2>
   <ul class="plain">
     {%- for post in year.items -%}
-      <li><span class="date">{{ post.date | date: "%b %-d" }}</span> — <a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
+      <li><span class="date">{{ post.date | date: "%b %-d" }}</span> <a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>
     {%- endfor -%}
   </ul>
 {%- else -%}

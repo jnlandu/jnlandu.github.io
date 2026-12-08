@@ -1,7 +1,7 @@
 <!-- Visitor Counter (client-side via CountAPI) -->
 <div class="visitor-counter" aria-live="polite"{% if include.inline_style %} style="{{ include.inline_style }}"{% endif %}>
   <span class="visitor-counter-label">{{ include.label | default: 'Visitors:' }}</span>
-  <span id="{{ include.target_id | default: 'visitor-count' }}">—</span>
+  <span id="{{ include.target_id | default: 'visitor-count' }}">…</span>
   {% if include.suffix %}<span class="visitor-counter-suffix">{{ include.suffix }}</span>{% endif %}
   {% if include.trailing %}{{ include.trailing }}{% endif %}
   {% comment %} target_id: unique ID for this instance; label: text label; key: 'site_total' (default) or 'per_page' {% endcomment %}

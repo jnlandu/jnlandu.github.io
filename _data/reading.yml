@@ -1,0 +1,17 @@
+# Books shown in the "Reading" section of the homepage.
+# status: current (reading now) or favourite.
+- title: "Agentic Design Patterns: A Hands-On Guide to Building Intelligent Systems"
+  author: "Antonio Gulli"
+  status: current
+
+- title: "The Alchemist"
+  author: "Paulo Coelho"
+  status: favourite
+
+- title: "Things Fall Apart"
+  author: "Chinua Achebe"
+  status: favourite
+
+- title: "Deep Learning"
+  author: "Ian Goodfellow, Yoshua Bengio and Aaron Courville"
+  status: favourite

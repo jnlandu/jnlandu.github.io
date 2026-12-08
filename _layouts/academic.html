@@ -61,7 +61,7 @@ layout: default
     {% assign news = site.news | sort: 'date' | reverse %}
     {% for item in news limit: 6 %}
       <li>
-        <span class="date">{{ item.date | date: "%b %Y" }}</span> —
+        <span class="date">{{ item.date | date: "%b %Y" }}</span>
         {% if item.inline %}
           {{ item.content | markdownify | remove: '<p>' | remove: '</p>' | strip }}
         {% else %}
@@ -71,13 +71,27 @@ layout: default
     {% endfor %}
   </ul>
 
+  {% assign reading_now = site.data.reading | where: "status", "current" %}
+  {% assign favourites = site.data.reading | where: "status", "favourite" %}
+  <h2>Reading</h2>
+  <ul class="plain">
+    {% for book in reading_now %}
+      <li><span class="date">Now</span> <em>{{ book.title }}</em>, {{ book.author }}</li>
+    {% endfor %}
+    {% if favourites.size > 0 %}
+      <li><span class="date">Favourites</span>
+        {% for book in favourites %}<em>{{ book.title }}</em>, {{ book.author }}{% unless forloop.last %}; {% endunless %}{% endfor %}
+      </li>
+    {% endif %}
+  </ul>
+
   {% comment %} Drafts with commented-out front matter have no tags; skip them. {% endcomment %}
   {% assign posts = site.posts | where_exp: "p", "p.tags.size > 0" %}
   {% if posts.size > 0 %}
   <h2>Recent posts</h2>
   <ul class="plain">
     {% for post in posts limit: 5 %}
-      <li><span class="date">{{ post.date | date: "%b %Y" }}</span> — <a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
+      <li><span class="date">{{ post.date | date: "%b %Y" }}</span> <a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
     {% endfor %}
   </ul>
   <p><a href="{{ '/posts/' | relative_url }}">All posts →</a></p>

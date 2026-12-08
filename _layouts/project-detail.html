@@ -12,9 +12,10 @@ layout: default
 
   {% assign has_code = false %}
   {% if page.github and page.github != "#" %}{% assign has_code = true %}{% endif %}
-  {% if has_code or page.demo %}
+  {% if has_code or page.report or page.demo %}
   <p class="links">
     {% if has_code %}<a href="{{ page.github }}" target="_blank" rel="noopener">Code</a>{% endif %}
+    {% if page.report %}<a href="{{ page.report }}" target="_blank" rel="noopener">Report</a>{% endif %}
     {% if page.demo %}<a href="{{ page.demo }}" target="_blank" rel="noopener">Demo</a>{% endif %}
   </p>
   {% endif %}
