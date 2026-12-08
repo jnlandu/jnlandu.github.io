@@ -6,7 +6,7 @@ status: "Planning"
 category: "Vision/NLP"
 technologies: [Python, MediaPipe, Transformers, LLMs, Text-to-speech]
 github: "#"
-excerpt: "A phone app that recognizes Congolese Sign Language (LSC) from the camera and turns it into fluent Lingala and French, with optional Lingala speech."
+excerpt: "Building a phone app to recognize Congolese Sign Language (LSC) from the camera and turn it into fluent Lingala and French."
 author: "Jeremie Nlandu Mabiala"
 ---
 
