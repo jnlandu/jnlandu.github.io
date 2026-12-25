@@ -8,6 +8,15 @@
 <meta property="og:title" content="Happy Christmass">
 <meta property="og:description" content="A Christmas tree lit by machine-learning formulas, glowing math ornaments, and fireworks. Happy Christmass! Joyeux Noël! Mbótama ya Nkóló!">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://jnlandu.github.io/christmass-sapin.html">
+<meta property="og:image" content="https://jnlandu.github.io/assets/images/christmass-sapin-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Christmas tree written in glowing machine-learning formulas, with fireworks and the greetings Happy Christmass, Joyeux Noël and Mbótama ya Nkóló">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Happy Christmass">
+<meta name="twitter:image" content="https://jnlandu.github.io/assets/images/christmass-sapin-preview.jpg">
+<link rel="canonical" href="https://jnlandu.github.io/christmass-sapin.html">
 <title>Mabiala, Happy Christmass</title>
 <link rel="icon" href="data:,">
 <style>
@@ -224,6 +233,12 @@ Object.assign(window.inkAlphabet,{
 // t(text, left x, baseline, width, cap height, colour, rise of the right end).
 // w stays white; r, g and y (gold) are lit, and every coloured group blinks on its own channel.
 // line draws fraction bars, radicals and accents.
+// Which greeting leads: ?lang=en|fr|ln in the link, otherwise the browser's language.
+window.treeLang=(()=>{
+  const asked=new URLSearchParams(location.search).get('lang')||navigator.language||'en';
+  const code=asked.slice(0,2).toLowerCase();
+  return ['en','fr','ln'].includes(code)?code:'en';
+})();
 window.composeMLTree=function(t,line){
 const r='r', g='g', y='y', w='w';
 const R=s=>[s,r], G=s=>[s,g], Y=s=>[s,y];
@@ -384,10 +399,16 @@ line('M263.3 785.9 Q241.4 829.9 262.5 871.6 M456.5 785.8 Q478.4 831.3 457 871.8'
 row(272,448,13,[[[hat('y',y),'=',G('f'),sub(G('θ')),'(x)','→',R('L('),hat('y',r),R(', y)')],807.4,'Forward pass: predict, then measure the loss']]);
 row(272,448,13,[[[Y('g'),'=',R('∇'),sub(R('θ')),'L'],836,'Backward pass: the gradient of the loss']]);
 row(272,448,12.6,[[['θ','←','θ','−',G('η'),Y('g')],863,'Gradient descent: take a small step downhill']]);
-// Three centered greetings: English, French, and Lingala.
-row(150,570,17,[[[Y('Happy '),R('Christmass')],898,'English: Happy Christmas']]);
-row(150,570,16,[[[G('Joyeux '),Y('Noël')],922,'French: Merry Christmas']]);
-row(120,600,16,[[[Y('Mbótama '),G('ya '),R('Nkóló')],946,'Lingala: Merry Christmas, literally the birth of the Lord']]);
+// Three centered greetings: English, French and Lingala, the visitor's language first and largest.
+const greetings={
+  en:[[Y('Happy '),R('Christmass')],'English: Happy Christmas'],
+  fr:[[G('Joyeux '),Y('Noël')],'French: Merry Christmas'],
+  ln:[[Y('Mbótama '),G('ya '),R('Nkóló')],'Lingala: Merry Christmas, literally the birth of the Lord']};
+const order=[window.treeLang,...['en','fr','ln'].filter(l=>l!==window.treeLang)];
+[[17,898],[16,922],[16,946]].forEach(([h,b],i)=>{
+  const [formula,label]=greetings[order[i]];
+  row(120,600,h,[[formula,b,label]]);
+});
 };
 
 // 24 fps. 0 is a faintly lit coloured stroke, 255 is fully lit.
@@ -546,6 +567,12 @@ function line(d,color='w',width=1.5){
   }
 }
 window.composeMLTree(write,line);
+{ // the title and the spoken greeting follow the same order
+  const lead={en:'Happy Christmass',fr:'Joyeux Noël',ln:'Mbótama ya Nkóló'}[window.treeLang];
+  document.title='Mabiala, '+lead;
+  const said=document.getElementById('greetings');
+  said.prepend(said.querySelector('[lang="'+window.treeLang+'"]'),' ');
+}
 for(const p of tracks){
   const dist=a=>Math.hypot(p.x-(a.x+a.w*.5),p.y-(a.y-a.h*.5));
   const link=circuit.filter(a=>a.color===p.color).sort((a,b)=>dist(a)-dist(b))[0];
@@ -674,6 +701,24 @@ const sparkGlows=fireworkColors.map(color=>{
   gradient.addColorStop(1,'rgba('+color+',0)');
   brush.fillStyle=gradient;brush.fillRect(0,0,32,32);return bitmap;
 });
+// A quiet field of stars that twinkle between the fireworks, kept faint behind the tree.
+const skyStars=Array.from({length:170},(_,i)=>({
+  x:randomSeed(i*5.1+.3),y:Math.pow(randomSeed(i*5.1+1.7),1.35)*.92,
+  size:.45+Math.pow(randomSeed(i*5.1+2.9),3)*1.35,
+  speed:.6+randomSeed(i*5.1+3.3)*1.9,phase:randomSeed(i*5.1+4.1)*6.283,
+  warm:randomSeed(i*5.1+4.9)<.3
+}));
+function paintStars(time,w,h){
+  const count=Math.min(skyStars.length,Math.round(w*h/6500));
+  for(let i=0;i<count;i++){
+    const star=skyStars[i],x=star.x*w,y=star.y*h;
+    const twinkle=.5+.5*Math.sin(time*star.speed+star.phase);
+    const alpha=(.18+.62*twinkle*twinkle)*quietBehindTree(x,y)*(star.size>1.1?1:.8);
+    fireworks.fillStyle=(star.warm?'rgba(255,232,190,':'rgba(214,226,255,')+alpha.toFixed(3)+')';
+    fireworks.beginPath();fireworks.arc(x,y,star.size,0,6.283);fireworks.fill();
+    if(star.size>1.3){fireworks.globalAlpha=alpha*.7;fireworks.drawImage(sparkGlows[3],x-7,y-7,14,14);fireworks.globalAlpha=1}
+  }
+}
 const fireworkSpacing=1.45;
 const fireworkShows=[
   [.16,.24,0,0],[.84,.3,1,1],[.36,.12,2,2],[.72,.18,0,1],
@@ -709,6 +754,7 @@ function paintBackground(elapsed){
   if(!w||!h)return;
   fireworks.clearRect(0,0,w,h);fireworks.save();
   fireworks.globalCompositeOperation='lighter';fireworks.lineCap='round';
+  paintStars(time,w,h);
   const count=w<600?48:80,radius=Math.min(w*.27,h*.24,190),period=fireworkShows.length*fireworkSpacing;
   for(const show of fireworkShows){
     const age=((time-show.offset)%period+period)%period,color=fireworkColors[show.color];
@@ -921,6 +967,7 @@ const wishes=[
   ['Overfit on happiness this season','en','#72f0a5'],
   ['May the new year be your best version yet','en','#ff8471']
 ];
+wishes.push(...wishes.splice(0,wishes.findIndex(w=>w[1]===window.treeLang)));   // open in the visitor's language
 const wishBoxes=Array.from(document.querySelectorAll('.wish'));
 let wishRegions=[],wishPlan=[],wishLoop=1;
 function findWishRegions(){
