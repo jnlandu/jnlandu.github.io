@@ -71,7 +71,7 @@ canvas { display:block; position:absolute; inset:0; width:100%; height:100%; poi
 }
 #formula-tip.shown { opacity:1 }
 #formula-tip strong { display:block; color:#ffdb69; font-weight:600; letter-spacing:.01em }
-#wish {
+#fireworks-background .wish {
   position:absolute; left:0; top:0; margin:0; width:max-content; text-align:center;
   font:italic 400 clamp(15px,2.5vmin,23px)/1.3 Georgia,"Times New Roman",serif;
   letter-spacing:.015em; color:var(--wish,#ffdb69); opacity:0; will-change:transform,opacity;
@@ -89,7 +89,7 @@ noscript { display:block; position:fixed; z-index:2; bottom:1rem; text-align:cen
 </style>
 </head>
 <body>
-<div id="fireworks-background" aria-hidden="true"><canvas id="fireworks-canvas"></canvas><p id="wish"></p></div>
+<div id="fireworks-background" aria-hidden="true"><canvas id="fireworks-canvas"></canvas><p class="wish"></p><p class="wish"></p></div>
 <main id="scene" aria-label="Machine-learning Christmas tree and glowing math ornaments">
 <button id="tree" type="button" aria-label="Machine-learning formula tree, click to pause" aria-describedby="greetings" aria-pressed="false">
 <canvas width="720" height="960" aria-hidden="true">A Christmas tree made of machine-learning formulas. Happy Christmass! Joyeux Noël! Mbótama ya Nkóló!</canvas>
@@ -882,44 +882,100 @@ function animateOrnaments(elapsed){
 // They keep the tree's clock, so pausing holds the current wish in place.
 const wishes=[
   ['Peace, joy and love to you and yours','en','#ffdb69'],
-  ['Meilleurs vœux pour la nouvelle année','fr','#72f0a5'],
-  ['Mbula ya sika malamu','ln','#ff8471'],
-  ['May all your gradients flow and none vanish','en','#72f0a5'],
-  ['Paix, joie et amour à vous et aux vôtres','fr','#ffdb69'],
-  ['Esengo mingi','ln','#72f0a5'],
+  ['Noele malamu','ln','#72f0a5'],
+  ['Meilleurs vœux pour la nouvelle année','fr','#ff8471'],
+  ['May all your gradients flow and none vanish','en','#ffdb69'],
+  ['Paix, joie et amour à vous et aux vôtres','fr','#72f0a5'],
   ['Wishing you health and happiness in the new year','en','#ff8471'],
-  ['Que tous vos modèles convergent','fr','#ff8471'],
-  ['Kimia na esengo','ln','#ffdb69'],
-  ['Low loss, high joy','en','#ffdb69'],
-  ['Bonne et heureuse année','fr','#72f0a5'],
-  ['May your year be full of good surprises','en','#ff8471']
+  ['Mbula ya sika malamu','ln','#ffdb69'],
+  ['Que tous vos modèles convergent','fr','#72f0a5'],
+  ['Low loss, high joy','en','#ff8471'],
+  ['Bonne et heureuse année','fr','#ffdb69'],
+  ['May your home be full of light and laughter','en','#72f0a5'],
+  ['Que la magie de Noël illumine votre foyer','fr','#ff8471'],
+  ['Esengo mingi','ln','#ffdb69'],
+  ['May your year be full of good surprises','en','#72f0a5'],
+  ['Santé, bonheur et réussite','fr','#ff8471'],
+  ['May your days be merry and bright','en','#ffdb69'],
+  ['De belles fêtes en famille','fr','#72f0a5'],
+  ['Kimia na esengo','ln','#ff8471'],
+  ['Warm wishes to you and your family','en','#ffdb69'],
+  ['Que la nouvelle année vous apporte la paix','fr','#72f0a5'],
+  ['May your learning rate be kind and your steps steady','en','#ff8471'],
+  ['Que vos gradients ne s’évanouissent jamais','fr','#ffdb69'],
+  ['Here’s to a year of curiosity and discovery','en','#72f0a5'],
+  ['Nzambe apambola yo','ln','#ff8471'],
+  ['Une année pleine de découvertes','fr','#ffdb69'],
+  ['May every epoch bring you closer to your goals','en','#72f0a5'],
+  ['Que chaque jour vous rapproche de vos rêves','fr','#ff8471'],
+  ['Wishing you rest, laughter and good company','en','#ffdb69'],
+  ['Bolingo mingi','ln','#72f0a5'],
+  ['Merci pour cette belle année partagée','fr','#ff8471'],
+  ['May your models generalise and your worries not','en','#ffdb69'],
+  ['Joie, lumière et sérénité','fr','#72f0a5'],
+  ['Thank you for a wonderful year together','en','#ff8471'],
+  ['Que votre perte soit minimale et votre joie maximale','fr','#ffdb69'],
+  ['Esengo na libota','ln','#72f0a5'],
+  ['Cheers to new ideas and old friends','en','#ff8471'],
+  ['À une année de belles rencontres','fr','#ffdb69'],
+  ['Overfit on happiness this season','en','#72f0a5'],
+  ['May the new year be your best version yet','en','#ff8471']
 ];
-const wishBox=document.getElementById('wish'),wishPeriod=7.5;
-let wishRegions=[],wishShown=-1;
+const wishBoxes=Array.from(document.querySelectorAll('.wish'));
+let wishRegions=[],wishPlan=[],wishLoop=1;
 function findWishRegions(){
   const b=treeBounds,W=fireworksWidth,H=fireworksHeight,pad=16;
-  wishRegions=[];wishShown=-1;
+  wishRegions=[];
   if(b.left>=170)wishRegions.push({x0:pad,x1:b.left-pad,y0:H*.14,y1:H*.86,side:true});
   if(W-b.right>=170)wishRegions.push({x0:b.right+pad,x1:W-pad,y0:H*.14,y1:H*.86,side:true});
   if(b.top>=56)wishRegions.push({x0:pad,x1:W-pad,y0:pad,y1:b.top-pad});
   if(H-b.bottom>=56)wishRegions.push({x0:pad,x1:W-pad,y0:b.bottom+pad,y1:H-pad});
+  planWishes();
+  for(const box of wishBoxes)box.key=-1;
+}
+// No steady beat: a long wish stays longer, the pauses vary, and when there is room
+// elsewhere the next wish may fade in before the last one has gone.
+function planWishes(){
+  const overlap=wishRegions.length>1;
+  let t=.6;
+  wishPlan=wishes.map(([text],i)=>{
+    const life=Math.min(9.5,Math.max(5.2,3.4+text.length*.11)),start=t;
+    t+=life+(overlap?-2.2+randomSeed(i*3.17+.5)*3.8:.4+randomSeed(i*3.17+.5)*2.4);
+    return {start,life};
+  });
+  wishLoop=Math.max(t,wishPlan[wishPlan.length-1].start+wishPlan[wishPlan.length-1].life-1.5);
+}
+function placeWish(box,key){
+  box.key=key;
+  const [text,lang,colour]=wishes[key%wishes.length],area=wishRegions[key%wishRegions.length];
+  const r=randomSeed(key*7.3+2.1);
+  box.textContent=text;box.lang=lang;box.style.setProperty('--wish',colour);
+  const x=area.side?(area.x0+area.x1)/2:area.x0+(area.x1-area.x0)*(.3+.4*r);
+  box.style.maxWidth=2*Math.min(x-area.x0,area.x1-x)+'px';      // centred on x, never off screen
+  box.style.left=x+'px';
+  box.style.top=(area.side?area.y0+(area.y1-area.y0)*r:(area.y0+area.y1)/2)+'px';
 }
 function animateWishes(elapsed){
-  if(!wishRegions.length){wishBox.style.opacity=0;return}
-  const time=motionAllowed?elapsed:0,n=Math.floor(time/wishPeriod),local=time-n*wishPeriod;
-  if(n!==wishShown){
-    wishShown=n;
-    const [text,lang,colour]=wishes[n%wishes.length],area=wishRegions[n%wishRegions.length];
-    const r=randomSeed(n*7.3+2.1);
-    wishBox.textContent=text;wishBox.lang=lang;wishBox.style.setProperty('--wish',colour);
-    const x=area.side?(area.x0+area.x1)/2:area.x0+(area.x1-area.x0)*(.3+.4*r);
-    wishBox.style.maxWidth=2*Math.min(x-area.x0,area.x1-x)+'px';      // centred on x, never off screen
-    wishBox.style.left=x+'px';
-    wishBox.style.top=(area.side?area.y0+(area.y1-area.y0)*r:(area.y0+area.y1)/2)+'px';
+  const shown=[null,null];
+  if(wishRegions.length&&!motionAllowed)shown[0]={key:0,local:3,life:99};
+  else if(wishRegions.length){
+    const cycle=Math.floor(elapsed/wishLoop);
+    for(const c of [cycle-1,cycle]){
+      if(c<0)continue;
+      wishPlan.forEach(({start,life},i)=>{
+        const local=elapsed-c*wishLoop-start,key=c*wishes.length+i;
+        if(local>=0&&local<life)shown[key%2]={key,local,life};
+      });
+    }
   }
-  const fade=motionAllowed?Math.max(0,Math.min(1,local/1.4,(wishPeriod-.6-local)/1.4)):1;
-  wishBox.style.opacity=(fade*.72).toFixed(3);
-  wishBox.style.transform='translate(-50%,calc(-50% - '+(motionAllowed?local*2.4:0).toFixed(1)+'px))';
+  wishBoxes.forEach((box,slot)=>{
+    const w=shown[slot];
+    if(!w){box.style.opacity=0;return}
+    if(box.key!==w.key)placeWish(box,w.key);
+    const fade=Math.max(0,Math.min(1,w.local/1.4,(w.life-w.local)/1.4));
+    box.style.opacity=(fade*.72).toFixed(3);
+    box.style.transform='translate(-50%,calc(-50% - '+(motionAllowed?w.local*2.4:0).toFixed(1)+'px))';
+  });
 }
 resizeBackground();
 refresh();
