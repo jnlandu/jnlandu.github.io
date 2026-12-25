@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="From y = Wx + b to attention: a Christmas tree lit by machine-learning formulas. Happy Christmass! Joyeux Noël! Mbótama ya Nkóló! Tap the tree to pause or play.">
-<meta property="og:title" content="Happy Christmass">
-<meta property="og:description" content="A Christmas tree lit by machine-learning formulas, glowing math ornaments, and fireworks. Happy Christmass! Joyeux Noël! Mbótama ya Nkóló!">
+<meta name="description" content="From y = Wx + b to attention: a Christmas tree lit by machine-learning formulas. Merry Christmas! Joyeux Noël! Mbótama elámu! Tap the tree to pause or play.">
+<meta property="og:title" content="Merry Christmas">
+<meta property="og:description" content="A Christmas tree lit by machine-learning formulas, glowing math ornaments, and fireworks. Merry Christmas! Joyeux Noël! Mbótama elámu!">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jnlandu.github.io/christmass-sapin.html">
 <meta property="og:image" content="https://jnlandu.github.io/assets/images/christmass-sapin-preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A Christmas tree written in glowing machine-learning formulas, with fireworks and the greetings Happy Christmass, Joyeux Noël and Mbótama ya Nkóló">
+<meta property="og:image:alt" content="A Christmas tree written in glowing machine-learning formulas, with fireworks and the greetings Merry Christmas, Joyeux Noël and Mbótama elámu">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Happy Christmass">
+<meta name="twitter:title" content="Merry Christmas">
 <meta name="twitter:image" content="https://jnlandu.github.io/assets/images/christmass-sapin-preview.jpg">
 <link rel="canonical" href="https://jnlandu.github.io/christmass-sapin.html">
-<title>Mabiala, Happy Christmass</title>
+<title>Mabiala, Merry Christmas</title>
 <link rel="icon" href="data:,">
 <style>
 * { box-sizing:border-box }
@@ -101,14 +101,14 @@ noscript { display:block; position:fixed; z-index:2; bottom:1rem; text-align:cen
 <div id="fireworks-background" aria-hidden="true"><canvas id="fireworks-canvas"></canvas><p class="wish"></p><p class="wish"></p></div>
 <main id="scene" aria-label="Machine-learning Christmas tree and glowing math ornaments">
 <button id="tree" type="button" aria-label="Machine-learning formula tree, click to pause" aria-describedby="greetings" aria-pressed="false">
-<canvas width="720" height="960" aria-hidden="true">A Christmas tree made of machine-learning formulas. Happy Christmass! Joyeux Noël! Mbótama ya Nkóló!</canvas>
+<canvas width="720" height="960" aria-hidden="true">A Christmas tree made of machine-learning formulas. Merry Christmas! Joyeux Noël! Mbótama elámu!</canvas>
 </button>
 <div id="ornaments" aria-hidden="true"></div>
 <p id="hint" aria-hidden="true"></p>
 <div id="formula-tip" role="status" aria-live="polite"></div>
 </main>
 <ul id="formula-list" class="visually-hidden" aria-label="The formulas on the tree, from top to bottom"></ul>
-<p id="greetings" class="visually-hidden"><span lang="en">Happy Christmas.</span> <span lang="fr">Joyeux Noël.</span> <span lang="ln">Mbótama ya Nkóló.</span></p>
+<p id="greetings" class="visually-hidden"><span lang="en">Merry Christmas.</span> <span lang="fr">Joyeux Noël.</span> <span lang="ln">Mbótama elámu.</span></p>
 <noscript>Enable JavaScript to light up the tree.</noscript>
 <span hidden data-slot="red">#ff4033</span>
 <span hidden data-slot="green">#26ff66</span>
@@ -224,7 +224,8 @@ Object.assign(window.inkAlphabet,{
  '[':[3,'M3 -.4 L.5 -.3 L.3 11 L3 10.9'],
  ']':[3,'M0 -.4 L2.6 -.3 L2.6 11 L0 11.1'],
  'ë':[6.3,'M.6 7 Q8.1 6.2 5.1 4 C3.4 2.6 .2 4.2 .1 7 C0 10.5 3.6 10.6 6.2 8.8 M1.7 1.3 L2 1.1 M4.6 1.2 L4.9 1'],
- 'ó':[6.5,'M3.3 3.6 C-.2 3.2 -1.5 10.1 3 10 C7 10.3 8.2 3.5 3.1 3.6 M2.5 1.4 L4.5 -.3']
+ 'ó':[6.5,'M3.3 3.6 C-.2 3.2 -1.5 10.1 3 10 C7 10.3 8.2 3.5 3.1 3.6 M2.5 1.4 L4.5 -.3'],
+ 'á':[6.8,'M5.5 4.1 C3.6 2.4 -.5 5.4 .2 8.6 C.8 11.4 4.6 9.7 5.6 4.4 Q5.5 8.2 6.7 9.8 M2.7 1.4 L4.7 -.3']
 });
 
 // Machine-learning formula tree. Each row lists its formulas left to right with their
@@ -401,9 +402,9 @@ row(272,448,13,[[[Y('g'),'=',R('∇'),sub(R('θ')),'L'],836,'Backward pass: the 
 row(272,448,12.6,[[['θ','←','θ','−',G('η'),Y('g')],863,'Gradient descent: take a small step downhill']]);
 // Three centered greetings: English, French and Lingala, the visitor's language first and largest.
 const greetings={
-  en:[[Y('Happy '),R('Christmass')],'English: Happy Christmas'],
+  en:[[Y('Merry '),R('Christmas')],'English: Merry Christmas'],
   fr:[[G('Joyeux '),Y('Noël')],'French: Merry Christmas'],
-  ln:[[Y('Mbótama '),G('ya '),R('Nkóló')],'Lingala: Merry Christmas, literally the birth of the Lord']};
+  ln:[[Y('Mbótama '),G('elámu')],'Lingala: Merry Christmas']};
 const order=[window.treeLang,...['en','fr','ln'].filter(l=>l!==window.treeLang)];
 [[17,898],[16,922],[16,946]].forEach(([h,b],i)=>{
   const [formula,label]=greetings[order[i]];
@@ -568,7 +569,7 @@ function line(d,color='w',width=1.5){
 }
 window.composeMLTree(write,line);
 { // the title and the spoken greeting follow the same order
-  const lead={en:'Happy Christmass',fr:'Joyeux Noël',ln:'Mbótama ya Nkóló'}[window.treeLang];
+  const lead={en:'Merry Christmas',fr:'Joyeux Noël',ln:'Mbótama elámu'}[window.treeLang];
   document.title='Mabiala, '+lead;
   const said=document.getElementById('greetings');
   said.prepend(said.querySelector('[lang="'+window.treeLang+'"]'),' ');
@@ -928,7 +929,7 @@ function animateOrnaments(elapsed){
 // They keep the tree's clock, so pausing holds the current wish in place.
 const wishes=[
   ['Peace, joy and love to you and yours','en','#ffdb69'],
-  ['Noele malamu','ln','#72f0a5'],
+  ['Mbótama elámu','ln','#72f0a5'],
   ['Meilleurs vœux pour la nouvelle année','fr','#ff8471'],
   ['May all your gradients flow and none vanish','en','#ffdb69'],
   ['Paix, joie et amour à vous et aux vôtres','fr','#72f0a5'],
