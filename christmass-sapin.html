@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="From y = Wx + b to attention: a Christmas tree lit by machine-learning formulas. Tap the tree to pause or play. Happy Christmass!">
+<meta name="description" content="From y = Wx + b to attention: a Christmas tree lit by machine-learning formulas. Happy Christmass! Joyeux Noël! Mbótama ya Nkóló! Tap the tree to pause or play.">
 <meta property="og:title" content="Happy Christmass">
-<meta property="og:description" content="A Christmas tree lit by machine-learning formulas, portraits, and fireworks. Happy Christmass!">
+<meta property="og:description" content="A Christmas tree lit by machine-learning formulas, glowing math ornaments, and fireworks. Happy Christmass! Joyeux Noël! Mbótama ya Nkóló!">
 <meta property="og:type" content="website">
-<title>Happy Christmass</title>
+<title>Mabiala, Happy Christmass</title>
 <link rel="icon" href="data:,">
 <style>
 * { box-sizing:border-box }
@@ -33,7 +33,7 @@ body {
   position:relative; z-index:1; flex:none; aspect-ratio:3/4;
   width:min(calc(100vw - 24px),calc((100vh - 24px)*.75),720px);
   width:min(calc(100vw - 24px),calc((100dvh - 24px)*.75),720px);
-  --photo-glow:.7;
+  --ornament-glow:.7;
 }
 #tree {
   position:relative; display:block; border:0; padding:0; margin:0;
@@ -43,69 +43,38 @@ body {
 }
 #tree:focus-visible { outline:1px solid #e3ca69; outline-offset:-3px }
 canvas { display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
-#portraits { position:absolute; inset:0; pointer-events:none }
-.portrait {
-  position:absolute; display:grid; place-items:center; width:11.4%; min-width:36px; aspect-ratio:1; padding:0;
-  transform:translate(-50%,-50%); border:1px solid #b89a4d; border-radius:50%;
-  transform-origin:center;
-  background:radial-gradient(circle at 35% 25%,#24221b,#0d1310 72%); color:#d6bd77;
-  cursor:pointer; pointer-events:auto; touch-action:manipulation;
-  box-shadow:0 0 0 3px #080907,0 0 calc(5px + 9px * var(--photo-glow)) #e6b83644;
+#ornaments { position:absolute; inset:0; pointer-events:none }
+.math-ornament {
+  position:absolute; display:block; width:8.6%; min-width:30px; aspect-ratio:1;
+  transform:translate(-50%,-50%); color:var(--ink);
 }
-.portrait::before {
-  content:""; position:absolute; width:1px; height:26%; bottom:calc(100% + 5px);
+.math-ornament::before {
+  content:""; position:absolute; width:1px; height:30%; bottom:82%;
   left:50%; background:linear-gradient(transparent,#a38a4f);
 }
-.portrait::after {
-  content:""; position:absolute; width:18%; height:7%; bottom:100%; left:41%;
-  border:1px solid #b89a4d; border-radius:3px 3px 0 0; background:#796332;
+.math-ornament::after {
+  content:""; position:absolute; width:3px; height:3px; top:16%; left:calc(50% - 1px);
+  background:#c6a955; transform:rotate(45deg);
 }
-.portrait-face { position:absolute; inset:0; border-radius:inherit; overflow:hidden }
-.portrait-face::after {
-  content:""; position:absolute; inset:-50%; pointer-events:none;
-  background:linear-gradient(110deg,transparent 42%,#ffffff1c 50%,transparent 58%);
-  transform:translateX(var(--portrait-shine,-160%));
+.math-ornament svg {
+  display:block; width:100%; height:100%; overflow:visible;
+  filter:drop-shadow(0 0 calc(2px + 5px * var(--ornament-glow)) currentColor);
 }
-.portrait img { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center }
-.portrait-plus { font-size:clamp(20px,3vw,28px); font-weight:200; line-height:1 }
-.portrait-name {
-  position:absolute; top:calc(100% + 8px); left:50%; transform:translateX(-50%);
-  max-width:125%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  font-size:clamp(9px,1.5vw,11px); color:#d6c9a6; text-shadow:0 1px 4px #000;
-}
-.portrait:focus-visible { outline:2px solid #ffe19a; outline-offset:5px }
-.portrait:hover { border-color:#ffe19a }
-#photo-status {
-  position:fixed; z-index:2; bottom:max(12px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
-  width:max-content; max-width:calc(100vw - 24px); padding:10px 16px; margin:0;
-  border:1px solid #756333; border-radius:12px; background:#19170f; color:#f2dfaa;
-  font-size:12px; text-align:center;
-}
-#photo-status:empty { display:none }
-.portrait:disabled { cursor:wait }
+.math-ornament path { fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round }
+.visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0 }
 noscript { display:block; position:fixed; z-index:2; bottom:1rem; text-align:center }
 </style>
 </head>
 <body>
 <div id="fireworks-background" aria-hidden="true"><canvas id="fireworks-canvas"></canvas></div>
-<main id="scene" aria-label="Machine-learning Christmas tree and photo ornaments">
-<button id="tree" type="button" aria-label="Machine-learning formula tree, click to pause" aria-pressed="false">
-<canvas width="720" height="960" aria-hidden="true">A Christmas tree made of machine-learning formulas. Happy Christmass!</canvas>
+<main id="scene" aria-label="Machine-learning Christmas tree and glowing math ornaments">
+<button id="tree" type="button" aria-label="Machine-learning formula tree, click to pause" aria-describedby="greetings" aria-pressed="false">
+<canvas width="720" height="960" aria-hidden="true">A Christmas tree made of machine-learning formulas. Happy Christmass! Joyeux Noël! Mbótama ya Nkóló!</canvas>
 </button>
-<div id="portraits" role="group" aria-label="Tree portraits"></div>
+<div id="ornaments" aria-hidden="true"></div>
 </main>
-<input id="photo-input" type="file" accept="image/*" hidden>
-<p id="photo-status" role="status" aria-live="polite" aria-atomic="true"></p>
+<p id="greetings" class="visually-hidden"><span lang="en">Happy Christmass.</span> <span lang="fr">Joyeux Noël.</span> <span lang="ln">Mbótama ya Nkóló.</span></p>
 <noscript>Enable JavaScript to light up the tree.</noscript>
-<!-- Shared portraits: put your images in assets/images/christmas/, then list them here.
-     Example entry: {"src":"assets/images/christmas/amina.jpg","name":"Amina"}
-     Up to eight appear together and crossfade every six seconds. All portraits take turns.
-     Starter photos reuse this site's existing profile images. Replace these entries with your guests.
-     Clicking an ornament adds its photo to the local slideshow. -->
-<script id="tree-portraits" type="application/json">[
-  {"src":"profile4.png","name":""},
-  {"src":"profile2.png","name":""}
-]</script>
 <span hidden data-slot="red">#ff4033</span>
 <span hidden data-slot="green">#26ff66</span>
 <span hidden data-slot="gold">#ffdb39</span>
@@ -219,7 +188,8 @@ Object.assign(window.inkAlphabet,{
  '′':[1.8,'M1.9 .1 L.3 4'],
  '[':[3,'M3 -.4 L.5 -.3 L.3 11 L3 10.9'],
  ']':[3,'M0 -.4 L2.6 -.3 L2.6 11 L0 11.1'],
- 'ë':[6.3,'M.6 7 Q8.1 6.2 5.1 4 C3.4 2.6 .2 4.2 .1 7 C0 10.5 3.6 10.6 6.2 8.8 M1.7 1.3 L2 1.1 M4.6 1.2 L4.9 1']
+ 'ë':[6.3,'M.6 7 Q8.1 6.2 5.1 4 C3.4 2.6 .2 4.2 .1 7 C0 10.5 3.6 10.6 6.2 8.8 M1.7 1.3 L2 1.1 M4.6 1.2 L4.9 1'],
+ 'ó':[6.5,'M3.3 3.6 C-.2 3.2 -1.5 10.1 3 10 C7 10.3 8.2 3.5 3.1 3.6 M2.5 1.4 L4.5 -.3']
 });
 
 // Machine-learning formula tree. Each row lists its formulas left to right with their
@@ -383,8 +353,10 @@ line('M263.3 785.9 Q241.4 829.9 262.5 871.6 M456.5 785.8 Q478.4 831.3 457 871.8'
 row(272,448,13,[[[hat('y',y),'=',G('f'),sub(G('θ')),'(x)','→',R('L('),hat('y',r),R(', y)')],807.4]]);
 row(272,448,13,[[[Y('g'),'=',R('∇'),sub(R('θ')),'L'],836]]);
 row(272,448,12.6,[[['θ','←','θ','−',G('η'),Y('g')],863]]);
-// greeting
-row(150,570,17,[[[Y('Happy '),R('Christmass')],926]]);
+// Three centered greetings: English, French, and Lingala.
+row(150,570,17,[[[Y('Happy '),R('Christmass')],898]]);
+row(150,570,16,[[[G('Joyeux '),Y('Noël')],922]]);
+row(120,600,16,[[[Y('Mbótama '),G('ya '),R('Nkóló')],946]]);
 };
 
 // 24 fps. 0 is a faintly lit coloured stroke, 255 is fully lit.
@@ -590,7 +562,7 @@ function starshine(v){
 function chroma(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}
 function rgb(v){return 'rgb('+v.map(Math.round).join(',')+')'}
 function lightFrame(frame){
- document.getElementById('scene').style.setProperty('--photo-glow',.35+.65*starLight[frame]/255);
+ document.getElementById('scene').style.setProperty('--ornament-glow',.35+.65*starLight[frame]/255);
  const col={r:hex('red','#ff4033'),g:hex('green','#26ff66'),y:hex('gold','#ffdb39')};
  const channels={r:chroma(col.r),g:chroma(col.g),y:chroma(col.y)};
  const brightness=factor('light');
@@ -735,7 +707,7 @@ function resizeBackground(){
   fireworksWidth=bounds.width;fireworksHeight=bounds.height;
   treeBounds=document.getElementById('scene').getBoundingClientRect();
   fireworksCanvas.width=Math.round(fireworksWidth*ratio);fireworksCanvas.height=Math.round(fireworksHeight*ratio);
-  fireworks.setTransform(ratio,0,0,ratio,0,0);paintBackground(photoElapsed);
+  fireworks.setTransform(ratio,0,0,ratio,0,0);paintBackground(sceneElapsed);
 }
 window.addEventListener('resize',resizeBackground,{passive:true});
 
@@ -744,14 +716,14 @@ const fps=24, frameCount=starLight.length;
 const delay=1000/fps;
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let motionAllowed=!reduced;
-let playing=!reduced, position=reduced ? frameCount-1 : 0, photoElapsed=0;
+let playing=!reduced, position=reduced ? frameCount-1 : 0, sceneElapsed=0;
 let shown=-1, token=0, last=null;
 function display(){
   const frame=Math.floor(position);
   if(shown!==frame){
     lightFrame(frame);
-    animatePortraits(photoElapsed);
-    paintBackground(photoElapsed);
+    animateOrnaments(sceneElapsed);
+    paintBackground(sceneElapsed);
     shown=frame;
   }
 }
@@ -759,7 +731,7 @@ function tick(now){
   if(!playing || document.hidden) return;
   if(last!==null){
     position=(position+(now-last)/delay)%frameCount;
-    photoElapsed+=(now-last)/1000;
+    sceneElapsed+=(now-last)/1000;
   }
   last=now;
   display();
@@ -776,121 +748,38 @@ function refresh(){
 tree.addEventListener('click',()=>{playing=!playing;if(playing)motionAllowed=true;refresh()});
 document.addEventListener('visibilitychange',refresh);
 
-// Portraits sit above every canvas, including the CSS glow fallback used by Safari.
-// Coordinates use the same 720 × 960 drawing space, outside the formula rows.
-const portraitPositions=[[218,228],[502,228],[147,361],[576,361],[71,504],[647,504],[147,825],[570,825]];
-const portraitHost=document.getElementById('portraits');
-const photoInput=document.getElementById('photo-input');
-const photoStatus=document.getElementById('photo-status');
-let selectedSlot=0, sharedPortraits=[];
-const portraits=portraitPositions.map(([x,y],index)=>{
-  const button=document.createElement('button');
-  button.type='button';button.className='portrait';
-  button.style.left=x/720*100+'%';button.style.top=y/960*100+'%';
-  button.addEventListener('click',()=>{
-    selectedSlot=index;photoInput.value='';photoInput.click();
-  });
-  const plus=document.createElement('span');
-  plus.className='portrait-plus';plus.textContent='+';plus.setAttribute('aria-hidden','true');
-  button.appendChild(plus);
-  button.setAttribute('aria-label','Add a photo to ornament '+(index+1));
-  portraitHost.appendChild(button);
-  return {button,index,local:null,loadedAt:0,front:null,back:null,caption:null,current:null,next:null};
+// Reuse the tree's handwritten alphabet for eight hanging, glowing symbol ornaments.
+const ornamentPositions=[[218,228],[502,228],[147,361],[576,361],[71,504],[647,504],[147,825],[570,825]];
+const ornamentHost=document.getElementById('ornaments');
+const ornamentSymbols=['∇','Σ','π','λ','θ','σ','μ','Ω'];
+const ornamentColors=['#ffdb69','#72f0a5','#ff8471','#ffdb69','#72f0a5','#ff8471','#ffdb69','#72f0a5'];
+const svgNamespace='http://www.w3.org/2000/svg';
+const ornaments=ornamentSymbols.map((symbol,index)=>{
+  const element=document.createElement('span');element.className='math-ornament';
+  element.style.setProperty('--ink',ornamentColors[index]);
+  const svg=document.createElementNS(svgNamespace,'svg'),[width,d]=window.inkAlphabet[symbol];
+  svg.setAttribute('viewBox','-3 -3 '+(width+6)+' 19');svg.setAttribute('focusable','false');
+  for(const [stroke,opacity] of [[1.4,.18],[.7,1]]){
+    const path=document.createElementNS(svgNamespace,'path');
+    path.setAttribute('d',d);path.setAttribute('stroke-width',stroke);path.setAttribute('opacity',opacity);
+    svg.appendChild(path);
+  }
+  element.appendChild(svg);ornamentHost.appendChild(element);
+  return {element,index};
 });
-function showPortrait(portrait,current,next,blend){
-  const {button}=portrait;
-  if(!portrait.front){
-    const face=document.createElement('span');face.className='portrait-face';
-    portrait.front=new Image();portrait.back=new Image();
-    for(const image of [portrait.front,portrait.back]){image.draggable=false;image.decoding='async'}
-    portrait.back.alt='';portrait.back.setAttribute('aria-hidden','true');
-    const caption=document.createElement('span');
-    caption.className='portrait-name';portrait.caption=caption;
-    face.append(portrait.front,portrait.back);button.replaceChildren(face,caption);
-  }
-  if(portrait.current!==current||portrait.next!==next){
-    portrait.front.src=current.src;portrait.front.alt=current.name||'Portrait';
-    portrait.back.src=next.src;portrait.current=current;portrait.next=next;
-  }
-  portrait.back.style.opacity=blend;
-  const name=blend<.5?current.name:next.name;
-  portrait.caption.hidden=!name;
-  if(portrait.caption.textContent!==name){
-    portrait.caption.textContent=name;
-  }
-  const label=(name?'Photo of '+name:'Portrait')+' · Click to replace';
-  if(button.getAttribute('aria-label')!==label){button.setAttribute('aria-label',label);button.title=label}
-}
-// Curved floating paths, portrait zoom and slideshow share the tree's active clock.
-function animatePortraits(elapsed){
+function animateOrnaments(elapsed){
   const seconds=motionAllowed?elapsed:0;
-  const gallery=sharedPortraits.concat(portraits.filter(p=>p.local).map(p=>p.local));
-  for(const portrait of portraits){
-    const {button,index,local}=portrait;
-    const [x,y]=portraitPositions[index],direction=index%2?1:-1;
-    const phase=seconds*.65+index*1.7;
-    // Keep motion outside the formulas; hold the target still when hovered or focused.
-    if(!button.matches(':hover,:focus-visible')&&!button.disabled){
-      const dx=motionAllowed?direction*(10+Math.sin(phase)*10):0;
-      const dy=motionAllowed?Math.cos(phase)*([24,24,40,40,30,30,14,14][index]):0;
-      const rotation=motionAllowed?Math.sin(phase*.8)*5:0;
-      const scale=motionAllowed?1+Math.sin(phase*.7)*.035:1;
-      button.style.left=(x+dx)/720*100+'%';button.style.top=(y+dy)/960*100+'%';
-      button.style.transform='translate(-50%,-50%) rotate('+rotation.toFixed(2)+'deg) scale('+scale.toFixed(3)+')';
-    }
-    if(!local&&index>=sharedPortraits.length)continue;
-    const time=Math.max(0,seconds-(local?portrait.loadedAt:index*.18)),step=Math.floor(time/6);
-    const progress=Math.max(0,(time%6-4.6)/1.4);
-    const blend=gallery.length>1?progress*progress*(3-2*progress):0;
-    const start=local?gallery.indexOf(local):index;
-    showPortrait(portrait,gallery[(start+step)%gallery.length],gallery[(start+step+1)%gallery.length],blend);
-    const zoom=motionAllowed?1.11+Math.sin(seconds*.45+index)*.055:1;
-    const pan=motionAllowed?Math.sin(seconds*.35+index)*1.4:0;
-    for(const image of [portrait.front,portrait.back])image.style.transform='translate('+pan.toFixed(2)+'%,0) scale('+zoom.toFixed(3)+')';
-    const shine=motionAllowed?((seconds*.17+index*.23)%1)*320-160:-160;
-    button.style.setProperty('--portrait-shine',shine+'%');
+  for(const {element,index} of ornaments){
+    const [x,y]=ornamentPositions[index],direction=index%2?1:-1,phase=seconds*.65+index*1.7;
+    const dx=motionAllowed?direction*(7+Math.sin(phase)*7):0;
+    const dy=motionAllowed?Math.cos(phase)*[18,18,26,26,22,22,10,10][index]:0;
+    const rotation=motionAllowed?Math.sin(phase*.8)*9:0;
+    const scale=motionAllowed?1+Math.sin(phase*.7)*.045:1;
+    element.style.left=(x+dx)/720*100+'%';element.style.top=(y+dy)/960*100+'%';
+    element.style.transform='translate(-50%,-50%) rotate('+rotation.toFixed(2)+'deg) scale('+scale.toFixed(3)+')';
+    element.style.opacity=motionAllowed?.78+Math.sin(seconds*1.3+index)*.2:1;
   }
 }
-async function loadPhoto(src,name){
-  const image=new Image();image.decoding='async';
-  await new Promise((resolve,reject)=>{
-    image.onload=resolve;image.onerror=()=>reject(new Error('Image could not be loaded'));
-    image.src=src;
-  });
-  return {src,name:typeof name==='string'?name.trim():'Guest'};
-}
-photoInput.addEventListener('change',async()=>{
-  const file=photoInput.files[0];
-  if(!file)return;
-  photoStatus.textContent='';
-  if((file.type&&!file.type.startsWith('image/'))||file.size>20*1024*1024){
-    photoStatus.textContent='Choose a readable image smaller than 20 MB.';return;
-  }
-  const portrait=portraits[selectedSlot], src=URL.createObjectURL(file);
-  portrait.button.disabled=true;
-  try{
-    const name=file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
-    const photo=await loadPhoto(src,name);
-    if(portrait.local)URL.revokeObjectURL(portrait.local.src);
-    portrait.local=photo;portrait.loadedAt=photoElapsed;animatePortraits(photoElapsed);
-  }catch{
-    URL.revokeObjectURL(src);photoStatus.textContent='This image could not be loaded. Try another photo.';
-  }finally{portrait.button.disabled=false}
-});
-async function initializePortraits(){
-  try{
-    const config=JSON.parse(document.getElementById('tree-portraits').textContent);
-    if(!Array.isArray(config))throw new Error('Expected a list of portraits');
-    const loaded=await Promise.allSettled(config.filter(p=>p&&typeof p.src==='string'&&p.src.trim())
-      .map(photo=>loadPhoto(photo.src,photo.name)));
-    sharedPortraits=loaded.filter(result=>result.status==='fulfilled').map(result=>result.value);
-    animatePortraits(photoElapsed);
-    if(loaded.some(result=>result.status==='rejected'))console.warn('Some tree photos could not be loaded.');
-  }catch{
-    console.warn('The tree portrait list could not be read.');
-  }
-}
-initializePortraits();
 resizeBackground();
 refresh();
 </script>
