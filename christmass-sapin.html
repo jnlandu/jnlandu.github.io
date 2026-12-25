@@ -61,6 +61,23 @@ canvas { display:block; position:absolute; inset:0; width:100%; height:100%; poi
   filter:drop-shadow(0 0 calc(2px + 5px * var(--ornament-glow)) currentColor);
 }
 .math-ornament path { fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round }
+.math-ornament { left:0; top:0; will-change:transform }
+#formula-tip {
+  position:absolute; z-index:3; left:0; top:0; max-width:min(78%,300px); width:max-content;
+  padding:7px 11px 8px; border-radius:8px; pointer-events:none;
+  background:#071016e8; border:1px solid #e3ca6955; box-shadow:0 4px 18px #000a,0 0 14px #ffdb3922;
+  color:#e9eee9; font-size:clamp(12px,2.3vmin,14.5px); line-height:1.35; text-align:center;
+  opacity:0; transition:opacity .18s ease;
+}
+#formula-tip.shown { opacity:1 }
+#formula-tip strong { display:block; color:#ffdb69; font-weight:600; letter-spacing:.01em }
+#hint {
+  position:absolute; z-index:2; left:0; right:0; top:1.2%; margin:0; pointer-events:none;
+  text-align:center; color:#cfd8d2; opacity:.5; font-size:clamp(11px,1.9vmin,13px);
+  letter-spacing:.02em; transition:opacity 1.2s ease;
+}
+#hint.done { opacity:0 }
+@media (prefers-reduced-motion:reduce) { #formula-tip,#hint { transition:none } }
 .visually-hidden { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0 }
 noscript { display:block; position:fixed; z-index:2; bottom:1rem; text-align:center }
 </style>
@@ -72,7 +89,10 @@ noscript { display:block; position:fixed; z-index:2; bottom:1rem; text-align:cen
 <canvas width="720" height="960" aria-hidden="true">A Christmas tree made of machine-learning formulas. Happy Christmass! Joyeux Noël! Mbótama ya Nkóló!</canvas>
 </button>
 <div id="ornaments" aria-hidden="true"></div>
+<p id="hint" aria-hidden="true"></p>
+<div id="formula-tip" role="status" aria-live="polite"></div>
 </main>
+<ul id="formula-list" class="visually-hidden" aria-label="The formulas on the tree, from top to bottom"></ul>
 <p id="greetings" class="visually-hidden"><span lang="en">Happy Christmass.</span> <span lang="fr">Joyeux Noël.</span> <span lang="ln">Mbótama ya Nkóló.</span></p>
 <noscript>Enable JavaScript to light up the tree.</noscript>
 <span hidden data-slot="red">#ff4033</span>
@@ -275,88 +295,93 @@ function hlist(list,h){
 }
 // Packs one row of [formula, baseline] pairs between x0 and x1, centred,
 // squeezing it sideways only when it would not fit.
-window.treeRows=[];
+// Each formula may carry a label, "Name: what it does", shown when it is tapped or hovered.
+window.treeRows=[];window.treeHotspots=[];
 function row(x0,x1,h,list,gap=h*1.5){
-  const boxes=list.map(([f,b])=>[hlist(f,h),b]);
+  const boxes=list.map(([f,b,label])=>[hlist(f,h),b,label]);
   const natural=boxes.reduce((s,[bx])=>s+bx.w,0)+gap*(boxes.length-1);
   kx=Math.min(1,(x1-x0)/natural);
   let x=(x0+x1-natural*kx)/2;
   window.treeRows.push({x0,x1,natural:Math.round(natural),kx:+kx.toFixed(3)});
-  for(const [bx,b] of boxes){bx.draw(x,b);x+=(bx.w+gap)*kx}
+  for(const [bx,b,label] of boxes){
+    bx.draw(x,b);
+    if(label)window.treeHotspots.push({x,y:b-bx.up,w:bx.w*kx,h:bx.up+bx.dn,label});
+    x+=(bx.w+gap)*kx;
+  }
 }
 
 // 01  a neuron
-row(316,404,12,[[[R('y'),'=',G('Wx'),'+',Y('b')],168]]);
+row(316,404,12,[[[R('y'),'=',G('Wx'),'+',Y('b')],168,'A neuron: weights times the input, plus a bias']]);
 // 02  prediction, scaling law
 row(294,426,11,[
-  [[hat('y',y),'=',G('f(x)')],196.5],
-  [[R('L'),'∝',G('N'),sup(G('−α'))],189]]);
+  [[hat('y',y),'=',G('f(x)')],196.5,'Prediction: the model f applied to an input x'],
+  [[R('L'),'∝',G('N'),sup(G('−α'))],189,'Scaling law: loss falls as a power of model size']]);
 // 03  LoRA, the data
 row(276,436,10.4,[
-  [['W','=',G('W'),sub(G('0')),'+',R('BA')],218.5],
-  [['x','∼',Y('p'),sub(Y('data'))],212]]);
+  [['W','=',G('W'),sub(G('0')),'+',R('BA')],218.5,'LoRA: a frozen weight plus a small low-rank update'],
+  [['x','∼',Y('p'),sub(Y('data'))],212,'The data: samples drawn from the data distribution']]);
 // 04  sigmoid, squared error
 row(264,458,11,[
-  [[R('σ(z)'),'=',frac(['1'],['1','+','e',sup('−z')])],243.4],
-  [['L','=','(',G('y'),'−',hat('y',r),')',sup('2')],258.5]]);
+  [[R('σ(z)'),'=',frac(['1'],['1','+','e',sup('−z')])],243.4,'Sigmoid: squashes any number into (0, 1)'],
+  [['L','=','(',G('y'),'−',hat('y',r),')',sup('2')],258.5,'Squared error: how far the prediction is from the truth']]);
 // 05  normalisation, momentum
 row(250,468,11.5,[
-  [[hat('x',g),'=',frac(['x','−',Y('μ')],[sqrt([R('σ'),sup(R('2')),'+','ε'])])],281],
-  [[G('v'),'←','β',G('v'),'+',R('∇L')],295.5]]);
+  [[hat('x',g),'=',frac(['x','−',Y('μ')],[sqrt([R('σ'),sup(R('2')),'+','ε'])])],281,'Normalisation: subtract the mean, divide by the spread'],
+  [[G('v'),'←','β',G('v'),'+',R('∇L')],295.5,'Momentum: a running average of gradients']]);
 // 06  cross-entropy, cosine similarity
 row(232,492,12,[
-  [['L','=','−',G('Σ'),'y',R(' log '),hat('y',y)],335],
-  [[Y('cos θ'),'=',frac([G('a·b')],['‖a‖ ‖b‖'])],331]]);
+  [['L','=','−',G('Σ'),'y',R(' log '),hat('y',y)],335,'Cross-entropy: the standard loss for classification'],
+  [[Y('cos θ'),'=',frac([G('a·b')],['‖a‖ ‖b‖'])],331,'Cosine similarity: the angle between two vectors']]);
 // 07  softmax, F1 score, reparameterisation
 row(210,514,12.5,[
-  [[R('p'),sub(R('k')),'=',frac([G('e'),sup(G('z'),sub(G('k')))],['Σ',sub('j'),'e',sup('z',sub('j'))])],381],
-  [[Y('F'),sub(Y('1')),'=',frac(['2PR'],['P','+','R'])],379],
-  [['z','=',G('μ'),'+',R('σ'),'⊙',Y('ε')],389]]);
+  [[R('p'),sub(R('k')),'=',frac([G('e'),sup(G('z'),sub(G('k')))],['Σ',sub('j'),'e',sup('z',sub('j'))])],381,'Softmax: turns scores into probabilities'],
+  [[Y('F'),sub(Y('1')),'=',frac(['2PR'],['P','+','R'])],379,'F1 score: balances precision and recall'],
+  [['z','=',G('μ'),'+',R('σ'),'⊙',Y('ε')],389,'Reparameterisation: sampling you can backpropagate through']]);
 // 08  learning-rate decay, weight decay, dropout, residual block
 row(180,536,12,[
-  [[G('η'),sub(G('t')),'=',frac(['η',sub('0')],[sqrt(['t'])])],432],
-  [[R('λ'),'‖w‖',sup('2')],430],
-  [[hat('h',y,'~'),'=',G('m'),'⊙','h'],429],
-  [[R('y'),'=','x','+',G('F(x)')],438]]);
+  [[G('η'),sub(G('t')),'=',frac(['η',sub('0')],[sqrt(['t'])])],432,'Learning-rate decay: smaller steps as training goes on'],
+  [[R('λ'),'‖w‖',sup('2')],430,'Weight decay: a penalty that keeps weights small'],
+  [[hat('h',y,'~'),'=',G('m'),'⊙','h'],429,'Dropout: randomly switch off units while training'],
+  [[R('y'),'=','x','+',G('F(x)')],438,'Residual connection: add the input back to the output']]);
 // 09  linear model, precision, least squares, perplexity
 row(150,556,12.8,[
-  [['y','=','X',G('β'),'+',R('ε')],475],
-  [[Y('P'),'=',frac(['TP'],['TP','+',R('FP')])],474],
-  [[hat('w',g),'=','(X',sup('T'),'X)',sup('−1'),'X',sup('T'),'y'],477],
-  [['PPL','=',Y('e'),sup(Y('H'))],474]]);
+  [['y','=','X',G('β'),'+',R('ε')],475,'Linear regression: a straight-line model plus noise'],
+  [[Y('P'),'=',frac(['TP'],['TP','+',R('FP')])],474,'Precision: how many of the positive calls were right'],
+  [[hat('w',g),'=','(X',sup('T'),'X)',sup('−1'),'X',sup('T'),'y'],477,'Least squares: the best-fit weights in closed form'],
+  [['PPL','=',Y('e'),sup(Y('H'))],474,'Perplexity: how surprised a language model is']]);
 // 10  noise, RBF kernel, chain rule
 row(134,586,13,[
-  [[Y('ε'),'∼',G('N(0, I)')],529],
-  [[R('k(x, x′)'),'=','exp(−',G('γ'),'‖x−x′‖',sup('2'),')'],535],
-  [[frac([R('∂L')],[R('∂w')]),'=',frac(['∂L'],['∂h']),'·',frac([G('∂h')],[G('∂w')])],531]]);
+  [[Y('ε'),'∼',G('N(0, I)')],529,'Gaussian noise: mean zero, identity covariance'],
+  [[R('k(x, x′)'),'=','exp(−',G('γ'),'‖x−x′‖',sup('2'),')'],535,'RBF kernel: similarity that fades with distance'],
+  [[frac([R('∂L')],[R('∂w')]),'=',frac(['∂L'],['∂h']),'·',frac([G('∂h')],[G('∂w')])],531,'Chain rule: the heart of backpropagation']]);
 // 11  recurrent cell, Bayes, margin
 row(112,608,13,[
-  [[G('h'),sub(G('t')),'=','tanh(',Y('W'),'h',sub('t−1'),'+',R('U'),'x',sub('t'),')'],584],
-  [['p(θ|D)','=',frac([G('p(D|θ)'),Y('p(θ)')],['p(D)'])],573],
-  [['y(',R('w·x'),'+','b)','≥',G('1')],580]]);
+  [[G('h'),sub(G('t')),'=','tanh(',Y('W'),'h',sub('t−1'),'+',R('U'),'x',sub('t'),')'],584,'Recurrent cell: a memory updated at every step'],
+  [['p(θ|D)','=',frac([G('p(D|θ)'),Y('p(θ)')],['p(D)'])],573,'Bayes\' rule: update a belief with evidence'],
+  [['y(',R('w·x'),'+','b)','≥',G('1')],580,'SVM margin: every point on the right side, with room to spare']]);
 // 12  KL divergence, a certainty, Bellman
 row(86,632,13.2,[
-  [[Y('KL(p‖q)'),'=','Σ p log',frac(['p'],['q'])],630],
-  [['P(',R('joy'),' | ',G('friends'),')','=',Y('1')],630],
-  [[G('Q(s,a)'),'=','r','+',Y('γ'),' max',sub('a′'),R('Q(s′,a′)')],624]]);
+  [[Y('KL(p‖q)'),'=','Σ p log',frac(['p'],['q'])],630,'KL divergence: how far one distribution is from another'],
+  [['P(',R('joy'),' | ',G('friends'),')','=',Y('1')],630,'A certainty: the probability of joy, given friends, is 1'],
+  [[G('Q(s,a)'),'=','r','+',Y('γ'),' max',sub('a′'),R('Q(s′,a′)')],624,'Bellman equation: value is reward now plus value later']]);
 // 13  diffusion, attention, policy gradient
 row(62,654,13.8,[
-  [['x',sub('t'),'=',sqrt([hat('α',y,'-'),sub(Y('t'))],y),'x',sub('0'),'+',sqrt(['1','−',hat('α',y,'-'),sub('t')],y),R('ε')],675],
-  [[G('softmax'),big('(',g),frac([R('QK'),sup(R('T'))],[sqrt(['d'])]),big(')',g),'V'],681],
-  [['∇J','=',Y('E'),'[',R('∇log π(a|s)'),G(' R'),']'],686]]);
+  [['x',sub('t'),'=',sqrt([hat('α',y,'-'),sub(Y('t'))],y),'x',sub('0'),'+',sqrt(['1','−',hat('α',y,'-'),sub('t')],y),R('ε')],675,'Diffusion: clean data, gradually mixed with noise'],
+  [[G('softmax'),big('(',g),frac([R('QK'),sup(R('T'))],[sqrt(['d'])]),big(')',g),'V'],681,'Attention: the core of the Transformer'],
+  [['∇J','=',Y('E'),'[',R('∇log π(a|s)'),G(' R'),']'],686,'Policy gradient: make rewarded actions more likely']]);
 // 14  evidence lower bound, GAN
 row(36,686,14.4,[
-  [['log p(x)','≥',G('E'),sub(G('q')),'[',R('log p(x|z)'),']','−',Y('KL(q‖p)')],745],
-  [[G('min'),sub(G('G')),R(' max'),sub(R('D')),' E[log D(x)]','+','E[log(1−D(G(z)))]'],740]]);
+  [['log p(x)','≥',G('E'),sub(G('q')),'[',R('log p(x|z)'),']','−',Y('KL(q‖p)')],745,'ELBO: the lower bound a variational autoencoder maximises'],
+  [[G('min'),sub(G('G')),R(' max'),sub(R('D')),' E[log D(x)]','+','E[log(1−D(G(z)))]'],740,'GAN: a generator and a discriminator play a game']]);
 // 15–17  the trunk: one training step, in a pair of parentheses
 line('M263.3 785.9 Q241.4 829.9 262.5 871.6 M456.5 785.8 Q478.4 831.3 457 871.8',w,1.47);
-row(272,448,13,[[[hat('y',y),'=',G('f'),sub(G('θ')),'(x)','→',R('L('),hat('y',r),R(', y)')],807.4]]);
-row(272,448,13,[[[Y('g'),'=',R('∇'),sub(R('θ')),'L'],836]]);
-row(272,448,12.6,[[['θ','←','θ','−',G('η'),Y('g')],863]]);
+row(272,448,13,[[[hat('y',y),'=',G('f'),sub(G('θ')),'(x)','→',R('L('),hat('y',r),R(', y)')],807.4,'Forward pass: predict, then measure the loss']]);
+row(272,448,13,[[[Y('g'),'=',R('∇'),sub(R('θ')),'L'],836,'Backward pass: the gradient of the loss']]);
+row(272,448,12.6,[[['θ','←','θ','−',G('η'),Y('g')],863,'Gradient descent: take a small step downhill']]);
 // Three centered greetings: English, French, and Lingala.
-row(150,570,17,[[[Y('Happy '),R('Christmass')],898]]);
-row(150,570,16,[[[G('Joyeux '),Y('Noël')],922]]);
-row(120,600,16,[[[Y('Mbótama '),G('ya '),R('Nkóló')],946]]);
+row(150,570,17,[[[Y('Happy '),R('Christmass')],898,'English: Happy Christmas']]);
+row(150,570,16,[[[G('Joyeux '),Y('Noël')],922,'French: Merry Christmas']]);
+row(120,600,16,[[[Y('Mbótama '),G('ya '),R('Nkóló')],946,'Lingala: Merry Christmas, literally the birth of the Lord']]);
 };
 
 // 24 fps. 0 is a faintly lit coloured stroke, 255 is fully lit.
@@ -475,7 +500,17 @@ window.ledLight=[
 'use strict';
 const sheet=document.querySelector('#tree canvas');
 const ctx=sheet.getContext('2d');
-const layer=()=>{let v=document.createElement('canvas');v.width=720;v.height=960;return v.getContext('2d')};
+// Every layer is drawn in 720×960 tree units, but backed by enough pixels for the screen.
+const DPR=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+const layer=(v=document.createElement('canvas'))=>{
+  v.width=720*DPR;v.height=960*DPR;const c=v.getContext('2d');c.setTransform(DPR,0,0,DPR,0,0);return c};
+layer(sheet);
+// Copies one layer onto another pixel for pixel; blur radii are given in tree units.
+function blit(dest,src,blur=0){
+  dest.save();dest.setTransform(1,0,0,1,0,0);
+  if(blur)dest.filter='blur('+blur*DPR+'px)';
+  dest.drawImage(src.canvas||src,0,0);dest.restore();
+}
 const permanent=layer(), glow=layer(), tip=layer();
 const loadSlot=(name)=>document.querySelector('[data-slot="'+name+'"]').textContent.trim()
 function hex(name,def){const s=loadSlot(name);return /^#[a-f0-9]{6}$/i.test(s)?s:def}
@@ -554,9 +589,9 @@ function starshine(v){
  gradient.addColorStop(1,'rgba(204,148,40,0)');
  ctx.fillStyle=gradient;ctx.fillRect(258,1,195,196);
  ctx.save();
- ctx.filter="blur("+(.36+1.21*v)+"px)";ctx.shadowBlur=9+v*9;ctx.shadowColor='rgba(255,195,39,'+(.56+v*.3)+')';
+ ctx.filter="blur("+(.36+1.21*v)*DPR+"px)";ctx.shadowBlur=(9+v*9)*DPR;ctx.shadowColor='rgba(255,195,39,'+(.56+v*.3)+')';
  ctx.fillStyle='rgb('+(248+9*v)+','+(221+25*v)+','+(79+71*v)+')';ctx.fill(star);
- ctx.shadowBlur=4+v*5;ctx.shadowColor='rgba(255,220,63,'+(.27+.49*v)+')';
+ ctx.shadowBlur=(4+v*5)*DPR;ctx.shadowColor='rgba(255,220,63,'+(.27+.49*v)+')';
  ctx.fill(star);ctx.restore();
 }
 function chroma(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16))}
@@ -568,7 +603,7 @@ function lightFrame(frame){
  const brightness=factor('light');
  paper(hex('ribbon','#375e55'));
  ctx.clearRect(0,0,720,960);
- ctx.drawImage(permanent.canvas,0,0);
+ blit(ctx,permanent);
  starshine(starLight[frame]/255*factor('starlight'));
  glow.clearRect(0,0,720,960);tip.clearRect(0,0,720,960);
  for(const p of lights){
@@ -583,11 +618,11 @@ function lightFrame(frame){
  if (haloLayers.length) {paintLayers();return}
  ctx.save();ctx.globalCompositeOperation='lighter';
  for(const [blur,amount] of [[7.8,.83],[3.75,.66],[1.27,.38]]){
-   ctx.filter='blur('+blur+'px)';ctx.globalAlpha=amount;ctx.drawImage(glow.canvas,0,0);
+   ctx.globalAlpha=amount;blit(ctx,glow,blur);
  }
  ctx.restore();
- ctx.drawImage(tip.canvas,0,0);
- ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.18;ctx.filter='blur(1.15px)';ctx.drawImage(glow.canvas,0,0);ctx.restore()
+ blit(ctx,tip);
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.18;blit(ctx,glow,1.15);ctx.restore()
 }
 
 
@@ -612,7 +647,7 @@ if (!('filter' in ctx)) {
 function paintLayers() {
   for (const [next,bitmap] of haloLayers) {
     next.clearRect(0,0,720,960);
-    next.drawImage(bitmap,0,0);
+    blit(next,bitmap);
   }
 }
 
@@ -622,7 +657,7 @@ function paintLayers() {
 const fireworksBackground=document.getElementById('fireworks-background');
 const fireworksCanvas=document.getElementById('fireworks-canvas');
 const fireworks=fireworksCanvas.getContext('2d');
-let fireworksWidth=0,fireworksHeight=0,treeBounds=null;
+let fireworksWidth=0,fireworksHeight=0,treeBounds=null,sceneScale=1;
 const randomSeed=n=>{const value=Math.sin(n*127.1+311.7)*43758.5453;return value-Math.floor(value)};
 const fireworkColors=['255,202,102','255,112,108','104,227,165','244,223,177','151,179,255'];
 const sparkGlows=fireworkColors.map(color=>{
@@ -706,12 +741,14 @@ function resizeBackground(){
   const bounds=fireworksBackground.getBoundingClientRect(),ratio=Math.min(window.devicePixelRatio||1,1.5);
   fireworksWidth=bounds.width;fireworksHeight=bounds.height;
   treeBounds=document.getElementById('scene').getBoundingClientRect();
+  sceneScale=treeBounds.width/720;
   fireworksCanvas.width=Math.round(fireworksWidth*ratio);fireworksCanvas.height=Math.round(fireworksHeight*ratio);
   fireworks.setTransform(ratio,0,0,ratio,0,0);paintBackground(sceneElapsed);
 }
 window.addEventListener('resize',resizeBackground,{passive:true});
 
-// A 24-frame clock of its own. Drawing stops in the background and resumes where it left off.
+// The lights keep a 24-frame clock of their own; the sky and ornaments move on every
+// animation frame. Drawing stops in the background and resumes where it left off.
 const fps=24, frameCount=starLight.length;
 const delay=1000/fps;
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -720,12 +757,9 @@ let playing=!reduced, position=reduced ? frameCount-1 : 0, sceneElapsed=0;
 let shown=-1, token=0, last=null;
 function display(){
   const frame=Math.floor(position);
-  if(shown!==frame){
-    lightFrame(frame);
-    animateOrnaments(sceneElapsed);
-    paintBackground(sceneElapsed);
-    shown=frame;
-  }
+  if(shown!==frame){lightFrame(frame);shown=frame}
+  animateOrnaments(sceneElapsed);
+  paintBackground(sceneElapsed);
 }
 function tick(now){
   if(!playing || document.hidden) return;
@@ -745,7 +779,61 @@ function refresh(){
   display();
   if(playing && !document.hidden) token=requestAnimationFrame(tick);
 }
-tree.addEventListener('click',()=>{playing=!playing;if(playing)motionAllowed=true;refresh()});
+function togglePlay(){playing=!playing;if(playing)motionAllowed=true;refresh()}
+
+// Tap (or hover) a formula to read what it is. Keyboard and screen-reader users get the
+// same labels as a list after the tree, and Enter or Space on the tree still pauses it.
+const tipBox=document.getElementById('formula-tip'),hint=document.getElementById('hint');
+const canHover=window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+hint.textContent=canHover?'Hover over a formula to see what it does · click to pause'
+  :'Tap a formula to see what it does';
+const formulaList=document.getElementById('formula-list');
+for(const {label} of window.treeHotspots){
+  const item=document.createElement('li');item.textContent=label;formulaList.appendChild(item);
+}
+let tipSpot=null,tipTimer=0;
+function spotAt(event){
+  const box=tree.getBoundingClientRect();
+  const x=(event.clientX-box.left)/box.width*720,y=(event.clientY-box.top)/box.height*960,pad=5;
+  let best=null;
+  for(const s of window.treeHotspots){
+    if(x<s.x-pad||x>s.x+s.w+pad||y<s.y-pad||y>s.y+s.h+pad)continue;
+    if(!best||s.w*s.h<best.w*best.h)best=s;
+  }
+  return best;
+}
+function showTip(spot){
+  clearTimeout(tipTimer);
+  if(spot!==tipSpot){
+    tipSpot=spot;
+    const cut=spot.label.indexOf(': '),name=document.createElement('strong');
+    name.textContent=cut<0?spot.label:spot.label.slice(0,cut);
+    tipBox.replaceChildren(name,cut<0?'':spot.label.slice(cut+2));
+    const width=tree.clientWidth,k=width/720,tipW=tipBox.offsetWidth,tipH=tipBox.offsetHeight;
+    const cx=Math.min(width-tipW/2-4,Math.max(tipW/2+4,(spot.x+spot.w/2)*k));
+    const above=spot.y*k-tipH-8,below=(spot.y+spot.h)*k+8;
+    tipBox.style.transform='translate('+(cx-tipW/2).toFixed(1)+'px,'+(above>4?above:below).toFixed(1)+'px)';
+  }
+  tipBox.classList.add('shown');hint.classList.add('done');
+  if(!canHover)tipTimer=setTimeout(hideTip,5000);
+}
+function hideTip(){clearTimeout(tipTimer);tipSpot=null;tipBox.classList.remove('shown')}
+tree.addEventListener('click',event=>{
+  if(event.detail!==0){                 // a pointer click, not Enter or Space
+    const spot=spotAt(event);
+    if(spot){showTip(spot);return}
+    if(tipSpot&&!canHover){hideTip();return}
+  }
+  hideTip();togglePlay();
+});
+tree.addEventListener('pointermove',event=>{
+  if(event.pointerType!=='mouse')return;
+  const spot=spotAt(event);
+  tree.style.cursor=spot?'help':'';
+  if(spot)showTip(spot);else if(tipSpot)hideTip();
+});
+tree.addEventListener('pointerleave',()=>{if(canHover)hideTip()});
+setTimeout(()=>hint.classList.add('done'),12000);
 document.addEventListener('visibilitychange',refresh);
 
 // Reuse the tree's handwritten alphabet for eight hanging, glowing symbol ornaments.
@@ -765,18 +853,20 @@ const ornaments=ornamentSymbols.map((symbol,index)=>{
     svg.appendChild(path);
   }
   element.appendChild(svg);ornamentHost.appendChild(element);
+  const [x,y]=ornamentPositions[index];
+  element.style.left=x/720*100+'%';element.style.top=y/960*100+'%';
   return {element,index};
 });
 function animateOrnaments(elapsed){
   const seconds=motionAllowed?elapsed:0;
   for(const {element,index} of ornaments){
-    const [x,y]=ornamentPositions[index],direction=index%2?1:-1,phase=seconds*.65+index*1.7;
+    const direction=index%2?1:-1,phase=seconds*.65+index*1.7;
     const dx=motionAllowed?direction*(7+Math.sin(phase)*7):0;
     const dy=motionAllowed?Math.cos(phase)*[18,18,26,26,22,22,10,10][index]:0;
     const rotation=motionAllowed?Math.sin(phase*.8)*9:0;
     const scale=motionAllowed?1+Math.sin(phase*.7)*.045:1;
-    element.style.left=(x+dx)/720*100+'%';element.style.top=(y+dy)/960*100+'%';
-    element.style.transform='translate(-50%,-50%) rotate('+rotation.toFixed(2)+'deg) scale('+scale.toFixed(3)+')';
+    element.style.transform='translate(calc(-50% + '+(dx*sceneScale).toFixed(1)+'px),calc(-50% + '+(dy*sceneScale).toFixed(1)
+      +'px)) rotate('+rotation.toFixed(2)+'deg) scale('+scale.toFixed(3)+')';
     element.style.opacity=motionAllowed?.78+Math.sin(seconds*1.3+index)*.2:1;
   }
 }
